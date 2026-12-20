@@ -1,0 +1,73 @@
+{
+  "name": "crypto-ws-stream",
+  "version": "0.1.0",
+  "description": "Zero-config TypeScript CLI and library for streaming live crypto WebSocket tickers and BBO quotes across 10 major exchanges (Hyperliquid, Binance, Bybit, OKX, Bitget, KuCoin, Gate.io, Coinbase, Kraken, HTX).",
+  "type": "module",
+  "license": "MIT",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "bin": {
+    "crypto-ws-stream": "./dist/cli.js"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "typecheck": "tsc --noEmit",
+    "start": "node dist/cli.js"
+  },
+  "keywords": [
+    "crypto",
+    "websocket",
+    "hyperliquid",
+    "binance",
+    "bybit",
+    "okx",
+    "bitget",
+    "kucoin",
+    "gateio",
+    "coinbase",
+    "kraken",
+    "htx",
+    "market-data",
+    "ticker",
+    "bbo",
+    "typescript",
+    "nodejs",
+    "cli"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "dependencies": {
+    "@siebly/hyperliquid-api": "^1.0.5",
+    "binance": "^3.7.0",
+    "bybit-api": "^4.9.0",
+    "okx-api": "^3.2.11",
+    "bitget-api": "^3.3.0",
+    "kucoin-api": "^2.7.0",
+    "gateio-api": "^1.7.0",
+    "coinbase-api": "^1.4.0",
+    "@siebly/kraken-api": "^1.2.0",
+    "@siebly/htx-api": "^1.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.8.0"
+  },
+  "files": [
+    "dist"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/harbourlark/crypto-ws-stream.git"
+  },
+  "homepage": "https://github.com/harbourlark/crypto-ws-stream#readme",
+  "bugs": {
+    "url": "https://github.com/harbourlark/crypto-ws-stream/issues"
+  }
+}
