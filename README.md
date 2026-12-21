@@ -27,20 +27,7 @@ Built on the native `WebsocketClient` implementations from [Siebly](https://sieb
 
 ## Quick start
 
-Run directly from npm with no clone:
-
-```bash
-npx -y crypto-ws-stream --symbol BTC --limit 25
-```
-
-Or install globally:
-
-```bash
-npm install -g crypto-ws-stream
-crypto-ws-stream --symbol ETH --exchanges hyperliquid,binance,okx --format ndjson --duration 10
-```
-
-Or run from source:
+Clone and build from source:
 
 ```bash
 git clone https://github.com/harbourlark/crypto-ws-stream.git
