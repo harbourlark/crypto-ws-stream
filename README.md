@@ -1,5 +1,11 @@
 # crypto-ws-stream
 
+[![CI](https://github.com/harbourlark/crypto-ws-stream/actions/workflows/ci.yml/badge.svg)](https://github.com/harbourlark/crypto-ws-stream/actions/workflows/ci.yml)
+[![npm](https://img.shields.io/npm/v/crypto-ws-stream.svg)](https://www.npmjs.com/package/crypto-ws-stream)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
+[![Licence: MIT](https://img.shields.io/badge/Licence-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+
 Zero-config TypeScript CLI and library for streaming live crypto WebSocket tickers and top-of-book (BBO) quotes across 10 major exchanges in one normalised feed.
 
 Built on the native `WebsocketClient` implementations from [Siebly](https://siebly.io) ([siebly.com](https://siebly.com) | [docs.siebly.com](https://docs.siebly.com/)) so every connection gets automatic heartbeats, reconnection, and typed event handling with zero hardcoded WebSocket URLs and zero API keys required for public market data.
@@ -9,17 +15,32 @@ Built on the native `WebsocketClient` implementations from [Siebly](https://sieb
 | Exchange | Market | Package | Docs & Source |
 | --- | --- | --- | --- |
 | **Hyperliquid** | Perp BBO | [`@siebly/hyperliquid-api`](https://www.npmjs.com/package/@siebly/hyperliquid-api) | [Docs](https://docs.siebly.com/hyperliquid/) · [GitHub](https://github.com/sieblyio/hyperliquid-api) |
-| **Binance** | Spot Book Ticker | [`binance`](https://www.npmjs.com/package/binance) | [Docs](https://docs.siebly.com/) · [GitHub](https://github.com/sieblyio/binance) |
-| **Bybit** | Linear Perp Ticker | [`bybit-api`](https://www.npmjs.com/package/bybit-api) | [Docs](https://docs.siebly.com/) · [GitHub](https://github.com/sieblyio/bybit-api) |
-| **OKX** | Spot Ticker | [`okx-api`](https://www.npmjs.com/package/okx-api) | [Docs](https://docs.siebly.com/) · [GitHub](https://github.com/sieblyio/okx-api) |
-| **Bitget** | Spot Ticker | [`bitget-api`](https://www.npmjs.com/package/bitget-api) | [Docs](https://docs.siebly.com/) · [GitHub](https://github.com/sieblyio/bitget-api) |
-| **KuCoin** | Spot Ticker | [`kucoin-api`](https://www.npmjs.com/package/kucoin-api) | [Docs](https://docs.siebly.com/) · [GitHub](https://github.com/sieblyio/kucoin-api) |
-| **Gate.io** | Spot Ticker | [`gateio-api`](https://www.npmjs.com/package/gateio-api) | [Docs](https://docs.siebly.com/) · [GitHub](https://github.com/sieblyio/gateio-api) |
-| **Coinbase** | Advanced Trade Ticker | [`coinbase-api`](https://www.npmjs.com/package/coinbase-api) | [Docs](https://docs.siebly.com/) · [GitHub](https://github.com/sieblyio/coinbase-api) |
-| **Kraken** | Spot v2 Ticker | [`@siebly/kraken-api`](https://www.npmjs.com/package/@siebly/kraken-api) | [Docs](https://docs.siebly.com/) · [GitHub](https://github.com/sieblyio/kraken-api) |
-| **HTX** | Spot BBO | [`@siebly/htx-api`](https://www.npmjs.com/package/@siebly/htx-api) | [Docs](https://docs.siebly.com/) · [GitHub](https://github.com/sieblyio/htx-api) |
+| **Binance** | Spot Book Ticker | [`binance`](https://www.npmjs.com/package/binance) | [Docs](https://docs.siebly.com/binance/) · [GitHub](https://github.com/tiagosiebler/binance) |
+| **Bybit** | Linear Perp Ticker | [`bybit-api`](https://www.npmjs.com/package/bybit-api) | [Docs](https://docs.siebly.com/bybit/) · [GitHub](https://github.com/tiagosiebler/bybit-api) |
+| **OKX** | Spot Ticker | [`okx-api`](https://www.npmjs.com/package/okx-api) | [Docs](https://docs.siebly.com/okx/) · [GitHub](https://github.com/tiagosiebler/okx-api) |
+| **Bitget** | Spot Ticker | [`bitget-api`](https://www.npmjs.com/package/bitget-api) | [Docs](https://docs.siebly.com/bitget/) · [GitHub](https://github.com/tiagosiebler/bitget-api) |
+| **KuCoin** | Spot Ticker | [`kucoin-api`](https://www.npmjs.com/package/kucoin-api) | [Docs](https://docs.siebly.com/kucoin/) · [GitHub](https://github.com/tiagosiebler/kucoin-api) |
+| **Gate.io** | Spot Ticker | [`gateio-api`](https://www.npmjs.com/package/gateio-api) | [Docs](https://docs.siebly.com/gateio/) · [GitHub](https://github.com/tiagosiebler/gateio-api) |
+| **Coinbase** | Advanced Trade Ticker | [`coinbase-api`](https://www.npmjs.com/package/coinbase-api) | [Docs](https://docs.siebly.com/coinbase/) · [GitHub](https://github.com/tiagosiebler/coinbase-api) |
+| **Kraken** | Spot v2 Ticker | [`@siebly/kraken-api`](https://www.npmjs.com/package/@siebly/kraken-api) | [Docs](https://docs.siebly.com/kraken/) · [GitHub](https://github.com/sieblyio/kraken-api) |
+| **HTX** | Spot BBO | [`@siebly/htx-api`](https://www.npmjs.com/package/@siebly/htx-api) | [Docs](https://docs.siebly.com/htx/) · [GitHub](https://github.com/sieblyio/htx-api) |
 
 ## Quick start
+
+Run directly from npm with no clone:
+
+```bash
+npx -y crypto-ws-stream --symbol BTC --limit 25
+```
+
+Or install globally:
+
+```bash
+npm install -g crypto-ws-stream
+crypto-ws-stream --symbol ETH --exchanges hyperliquid,binance,okx --format ndjson --duration 10
+```
+
+Or run from source:
 
 ```bash
 git clone https://github.com/harbourlark/crypto-ws-stream.git

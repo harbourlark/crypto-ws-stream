@@ -19,7 +19,8 @@
     "build": "tsc",
     "typecheck": "tsc --noEmit",
     "smoke": "node dist/smoke.js",
-    "start": "node dist/cli.js"
+    "start": "node dist/cli.js",
+    "prepublishOnly": "npm run typecheck && npm run build"
   },
   "keywords": [
     "crypto",
@@ -39,7 +40,15 @@
     "bbo",
     "typescript",
     "nodejs",
-    "cli"
+    "cli",
+    "hyperliquid-api",
+    "hyperliquid-sdk",
+    "hyperliquid-typescript-sdk",
+    "hyperliquid-javascript-sdk",
+    "binance-api",
+    "binance-typescript-sdk",
+    "crypto-exchange-api",
+    "siebly"
   ],
   "engines": {
     "node": ">=20.0.0"
@@ -62,6 +71,8 @@
   },
   "files": [
     "dist",
+    "README.md",
+    "LICENSE",
     "SECURITY.md",
     "CHANGELOG.md"
   ],
@@ -69,7 +80,7 @@
     "type": "git",
     "url": "git+https://github.com/harbourlark/crypto-ws-stream.git"
   },
-  "homepage": "https://github.com/harbourlark/crypto-ws-stream#readme",
+  "homepage": "https://docs.siebly.com/",
   "bugs": {
     "url": "https://github.com/harbourlark/crypto-ws-stream/issues"
   }
