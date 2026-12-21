@@ -2,7 +2,7 @@
 
 Zero-config TypeScript CLI and library for streaming live crypto WebSocket tickers and top-of-book (BBO) quotes across 10 major exchanges in one normalised feed.
 
-Built on the native `WebsocketClient` implementations from [Siebly](https://siebly.io) ([siebly.com](https://siebly.com)) so every connection gets automatic heartbeats, reconnection, and typed event handling with zero hardcoded WebSocket URLs and zero API keys required for public market data.
+Built on the native `WebsocketClient` implementations from [Siebly](https://siebly.io) ([siebly.com](https://siebly.com) | [docs.siebly.com](https://docs.siebly.com/)) so every connection gets automatic heartbeats, reconnection, and typed event handling with zero hardcoded WebSocket URLs and zero API keys required for public market data.
 
 ## Supported exchanges
 
@@ -40,24 +40,39 @@ Stream ETH from Hyperliquid, Binance, and OKX as NDJSON (ready to pipe into `jq`
 node dist/cli.js --symbol ETH --exchanges hyperliquid,binance,okx --format ndjson --duration 10
 ```
 
+Run the live mainnet smoke check (zero API keys required):
+
+```bash
+npm run smoke
+```
+
 ## CLI options
 
 | Flag | Default | Description |
 | --- | --- | --- |
-| `--symbol <BASE>` | `BTC` | Base asset symbol (e.g. `BTC`, `ETH`, `SOL`) |
+| `--symbol <BASE>` | `BTC` | Base asset symbol (1 to 16 alphanumeric characters, e.g. `BTC`, `ETH`, `SOL`) |
 | `--exchanges <LIST>` | `all` | Comma-separated exchange IDs or `all` |
 | `--format <FMT>` | `table` | Output format: `table` or `ndjson` |
 | `--limit <N>` | `0` | Stop cleanly after `N` ticks (`0` = unlimited) |
 | `--duration <SEC>` | `0` | Stop cleanly after `SEC` seconds (`0` = unlimited) |
+| `-v, --version` | | Print package version |
+| `-h, --help` | | Show help message |
+
+Invalid arguments exit with code `2`.
 
 ## Library usage
+
+### Callback API with `AbortSignal`
 
 ```ts
 import { streamCryptoTicks } from 'crypto-ws-stream';
 
+const controller = new AbortController();
+
 const stream = streamCryptoTicks({
   symbol: 'BTC',
   exchanges: ['hyperliquid', 'binance', 'okx', 'kraken'],
+  signal: controller.signal,
   onTick: (tick) => {
     console.log(tick.exchange, tick.symbol, tick.bid, tick.ask, tick.spreadBps);
   },
@@ -66,12 +81,56 @@ const stream = streamCryptoTicks({
   },
 });
 
-setTimeout(() => stream.close(), 15_000);
+setTimeout(() => controller.abort(), 15_000);
 ```
 
-## Security note
+### Async generator (`for await`)
 
-This tool subscribes only to public market data channels and requires no API keys. If you extend any of the underlying SDK WebSocket clients to subscribe to private account or order streams, always apply strict IP whitelists and grant each API key only the minimum permissions required.
+```ts
+import { createCryptoTickIterator } from 'crypto-ws-stream';
+
+const controller = new AbortController();
+setTimeout(() => controller.abort(), 10_000);
+
+for await (const tick of createCryptoTickIterator({
+  symbol: 'ETH',
+  exchanges: ['hyperliquid', 'okx', 'kraken'],
+  signal: controller.signal,
+})) {
+  console.log(`${tick.exchange} ${tick.symbol} mid=${tick.mid}`);
+}
+```
+
+## Normalised tick shape
+
+```ts
+interface NormalizedTick {
+  exchange: ExchangeId;
+  symbol: string;
+  bid?: number;
+  ask?: number;
+  last?: number;
+  mid: number;
+  spreadBps?: number;
+  timestamp: number;
+}
+```
+
+## Security notes
+
+Public market data WebSocket streams require no API keys or wallet secrets. If you extend this tool to subscribe to private user channels or place orders with the underlying Siebly SDKs:
+
+- Use strict IP whitelists on every exchange API key.
+- Grant only the minimum permissions needed for the required capabilities (for example, read-only keys for portfolio tracking, and no withdrawal permissions).
+- On Hyperliquid, use a dedicated API wallet rather than your main wallet private key.
+
+See [SECURITY.md](./SECURITY.md) for reporting vulnerabilities.
+
+## Related docs
+
+- Hyperliquid TypeScript SDK docs: [https://docs.siebly.com/hyperliquid/](https://docs.siebly.com/hyperliquid/)
+- All Siebly exchange SDK docs: [https://docs.siebly.com/](https://docs.siebly.com/)
+- Siebly homepage: [https://siebly.io](https://siebly.io) and [https://siebly.com](https://siebly.com)
 
 ## Licence
 
