@@ -5,7 +5,7 @@
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Licence: MIT](https://img.shields.io/badge/Licence-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 
-Zero-config TypeScript CLI and library for streaming live crypto WebSocket tickers and top-of-book (BBO) quotes across 10 major exchanges in one normalised feed.
+Zero-config TypeScript CLI and library for streaming live crypto WebSocket tickers, top-of-book (BBO) quotes, and cross-exchange spread analytics across 10 major exchanges in one normalised feed.
 
 Built on the native `WebsocketClient` implementations from [Siebly](https://siebly.io) ([siebly.com](https://siebly.com) | [docs.siebly.com](https://docs.siebly.com/)) so every connection gets automatic heartbeats, reconnection, and typed event handling with zero hardcoded WebSocket URLs and zero API keys required for public market data.
 
@@ -35,10 +35,10 @@ npm install
 npm run build
 ```
 
-Stream live BTC quotes across all 10 exchanges (stops after 25 ticks):
+Stream live BTC quotes across all 10 exchanges and print a consolidated BBO and dispersion summary after 25 ticks:
 
 ```bash
-node dist/cli.js --symbol BTC --limit 25
+node dist/cli.js --symbol BTC --limit 25 --summary
 ```
 
 Stream ETH from Hyperliquid, Binance, and OKX as NDJSON (ready to pipe into `jq`):
@@ -47,9 +47,10 @@ Stream ETH from Hyperliquid, Binance, and OKX as NDJSON (ready to pipe into `jq`
 node dist/cli.js --symbol ETH --exchanges hyperliquid,binance,okx --format ndjson --duration 10
 ```
 
-Run the live mainnet smoke check (zero API keys required):
+Run the deterministic unit tests and live mainnet smoke check (zero API keys required):
 
 ```bash
+npm test
 npm run smoke
 ```
 
@@ -62,6 +63,7 @@ npm run smoke
 | `--format <FMT>` | `table` | Output format: `table` or `ndjson` |
 | `--limit <N>` | `0` | Stop cleanly after `N` ticks (`0` = unlimited) |
 | `--duration <SEC>` | `0` | Stop cleanly after `SEC` seconds (`0` = unlimited) |
+| `--summary` | `false` | Print cross-exchange BBO and dispersion summary on exit (written to `stderr` in `ndjson` mode) |
 | `-v, --version` | | Print package version |
 | `-h, --help` | | Show help message |
 
@@ -76,7 +78,7 @@ import { streamCryptoTicks } from 'crypto-ws-stream';
 
 const controller = new AbortController();
 
-const stream = streamCryptoTicks({
+streamCryptoTicks({
   symbol: 'BTC',
   exchanges: ['hyperliquid', 'binance', 'okx', 'kraken'],
   signal: controller.signal,
@@ -107,6 +109,37 @@ for await (const tick of createCryptoTickIterator({
   console.log(`${tick.exchange} ${tick.symbol} mid=${tick.mid}`);
 }
 ```
+
+### Zero-network analytics subpath (`crypto-ws-stream/analytics`)
+
+Import pure analytics helpers directly without opening any WebSocket connections:
+
+```ts
+import {
+  LiveQuoteBook,
+  summariseLiveSpreads,
+  computeTickThroughput,
+  detectStaleVenues,
+} from 'crypto-ws-stream/analytics';
+
+const book = new LiveQuoteBook({ maxHistoryPerExchange: 500 });
+// Feed ticks from streamCryptoTicks or createCryptoTickIterator:
+// book.ingest(tick);
+
+const summary = book.summarise({ staleAfterMs: 5_000 });
+const throughput = book.throughput(10_000);
+const health = book.detectStale({
+  expectedExchanges: ['hyperliquid', 'binance', 'okx', 'kraken'],
+  staleAfterMs: 5_000,
+});
+```
+
+Available helpers:
+
+- `summariseLiveSpreads(ticks, options?)`: consolidated best bid/ask, crossed spread in bps, median mid, cross-venue dispersion in bps, tightest venue, and optional stale-tick exclusion.
+- `computeTickThroughput(ticks, windowMs?)`: per-exchange tick counts, ticks/sec, and average inter-tick interval in milliseconds.
+- `detectStaleVenues(input, options)`: flags missing or stale exchange feeds against a configurable freshness threshold.
+- `LiveQuoteBook`: stateful in-memory quote book with bounded per-exchange history for live stream aggregation.
 
 ## Normalised tick shape
 

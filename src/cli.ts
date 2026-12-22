@@ -3,6 +3,7 @@ import { readFileSync, realpathSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
+  LiveQuoteBook,
   SUPPORTED_EXCHANGES,
   normalizeBaseSymbol,
   normalizeExchanges,
@@ -17,6 +18,7 @@ interface CliArgs {
   format: 'table' | 'ndjson';
   limit: number;
   durationSec: number;
+  summary: boolean;
   help: boolean;
   version: boolean;
 }
@@ -44,13 +46,14 @@ Options:
   --format <FMT>         Output format: table or ndjson (default: table)
   --limit <N>            Stop after N ticks (default: 0 = unlimited)
   --duration <SECONDS>   Stop after N seconds (default: 0 = unlimited)
+  --summary              Print cross-exchange BBO and dispersion summary on exit
   -v, --version          Show version number
   -h, --help             Show this help message
 
 Examples:
-  crypto-ws-stream --symbol BTC --limit 20
+  crypto-ws-stream --symbol BTC --limit 20 --summary
   crypto-ws-stream --symbol ETH --exchanges hyperliquid,binance,okx --format ndjson
-  crypto-ws-stream --symbol SOL --duration 10
+  crypto-ws-stream --symbol SOL --duration 10 --summary
 `);
 }
 
@@ -69,6 +72,7 @@ export function parseArgs(argv: string[]): CliArgs {
     format: 'table',
     limit: 0,
     durationSec: 0,
+    summary: false,
     help: false,
     version: false,
   };
@@ -79,6 +83,8 @@ export function parseArgs(argv: string[]): CliArgs {
       args.help = true;
     } else if (token === '-v' || token === '--version') {
       args.version = true;
+    } else if (token === '--summary') {
+      args.summary = true;
     } else if (token === '--symbol') {
       args.symbol = normalizeBaseSymbol(requireValue(argv, i, '--symbol'));
       i += 1;
@@ -175,6 +181,7 @@ function main(): void {
     console.log('-'.repeat(90));
   }
 
+  const book = args.summary ? new LiveQuoteBook() : null;
   let count = 0;
   let timer: NodeJS.Timeout | undefined;
   const controller = new AbortController();
@@ -182,6 +189,17 @@ function main(): void {
   const shutdown = () => {
     if (timer) clearTimeout(timer);
     controller.abort();
+    if (book) {
+      const summary = book.summarise();
+      if (args.format === 'ndjson') {
+        console.error(JSON.stringify({ type: 'summary', ...summary }));
+      } else {
+        console.log('-'.repeat(90));
+        console.log(
+          `Summary: ${summary.venueCount} venue(s) | bestBid=${summary.bestBid ? `${summary.bestBid.exchange}@${formatPrice(summary.bestBid.price)}` : '-'} | bestAsk=${summary.bestAsk ? `${summary.bestAsk.exchange}@${formatPrice(summary.bestAsk.price)}` : '-'} | dispersion=${summary.dispersionBps !== undefined ? `${summary.dispersionBps.toFixed(2)} bps` : '-'}`,
+        );
+      }
+    }
     process.exit(0);
   };
 
@@ -190,6 +208,7 @@ function main(): void {
     exchanges: args.exchanges,
     signal: controller.signal,
     onTick: (tick) => {
+      book?.ingest(tick);
       if (args.format === 'ndjson') {
         console.log(JSON.stringify(tick));
       } else {

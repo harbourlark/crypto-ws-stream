@@ -1,7 +1,7 @@
 {
   "name": "crypto-ws-stream",
-  "version": "0.1.1",
-  "description": "Zero-config TypeScript CLI and library for streaming live crypto WebSocket tickers and BBO quotes across 10 major exchanges (Hyperliquid, Binance, Bybit, OKX, Bitget, KuCoin, Gate.io, Coinbase, Kraken, HTX).",
+  "version": "0.2.0",
+  "description": "Zero-config TypeScript CLI and library for streaming live crypto WebSocket tickers, BBO quotes, and cross-exchange spread analytics across 10 major exchanges (Hyperliquid, Binance, Bybit, OKX, Bitget, KuCoin, Gate.io, Coinbase, Kraken, HTX).",
   "type": "module",
   "license": "MIT",
   "main": "./dist/index.js",
@@ -13,14 +13,19 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./analytics": {
+      "types": "./dist/analytics.d.ts",
+      "import": "./dist/analytics.js"
     }
   },
   "scripts": {
     "build": "tsc",
     "typecheck": "tsc --noEmit",
+    "test": "node --test test/*.test.mjs",
     "smoke": "node dist/smoke.js",
     "start": "node dist/cli.js",
-    "prepublishOnly": "npm run typecheck && npm run build"
+    "prepublishOnly": "npm run typecheck && npm run build && npm test"
   },
   "keywords": [
     "crypto",
@@ -38,6 +43,7 @@
     "market-data",
     "ticker",
     "bbo",
+    "spread-analytics",
     "typescript",
     "nodejs",
     "cli",

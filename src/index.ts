@@ -1,6 +1,21 @@
 import { connectExchangeStream, formatExchangeSymbol } from './exchanges.js';
 import { normalizeBaseSymbol, normalizeExchanges } from './validation.js';
 import {
+  LiveQuoteBook,
+  computeTickThroughput,
+  detectStaleVenues,
+  summariseLiveSpreads,
+  type ExchangeThroughput,
+  type LiveQuoteBookOptions,
+  type LiveSpreadOptions,
+  type LiveSpreadSummary,
+  type StaleVenueEntry,
+  type StaleVenueOptions,
+  type StaleVenueReport,
+  type TickThroughputSummary,
+  type VenueQuoteStatus,
+} from './analytics.js';
+import {
   SUPPORTED_EXCHANGES,
   isExchangeId,
   type ExchangeId,
@@ -16,11 +31,24 @@ export {
   formatExchangeSymbol,
   normalizeBaseSymbol,
   normalizeExchanges,
+  LiveQuoteBook,
+  summariseLiveSpreads,
+  computeTickThroughput,
+  detectStaleVenues,
   type ExchangeId,
   type NormalizedTick,
   type StreamHandle,
   type StreamOptions,
   type TickIteratorOptions,
+  type VenueQuoteStatus,
+  type LiveSpreadOptions,
+  type LiveSpreadSummary,
+  type ExchangeThroughput,
+  type TickThroughputSummary,
+  type StaleVenueOptions,
+  type StaleVenueEntry,
+  type StaleVenueReport,
+  type LiveQuoteBookOptions,
 };
 
 export function streamCryptoTicks(options: StreamOptions): StreamHandle {
@@ -87,7 +115,7 @@ export async function* createCryptoTickIterator(
 
   const queue: NormalizedTick[] = [];
   let notify: (() => void) | null = null;
-  let done = Boolean(options.signal?.aborted);
+  let done = false;
 
   const wake = () => {
     if (notify) {
@@ -97,18 +125,11 @@ export async function* createCryptoTickIterator(
     }
   };
 
-  const onAbort = () => {
-    done = true;
-    wake();
-  };
-
-  options.signal?.addEventListener('abort', onAbort, { once: true });
-
   const handle = streamCryptoTicks({
     symbol: options.symbol,
     exchanges: options.exchanges,
-    signal: options.signal,
     onError: options.onError,
+    signal: options.signal,
     onTick: (tick) => {
       if (done) return;
       if (queue.length >= maxBufferSize) {
@@ -119,14 +140,27 @@ export async function* createCryptoTickIterator(
     },
   });
 
+  const onAbort = () => {
+    done = true;
+    handle.close();
+    wake();
+  };
+
+  if (options.signal?.aborted) {
+    onAbort();
+  } else {
+    options.signal?.addEventListener('abort', onAbort, { once: true });
+  }
+
   try {
-    while (!done || queue.length > 0) {
+    while (true) {
       if (queue.length > 0) {
-        const next = queue.shift();
-        if (next) {
-          yield next;
-        }
+        const next = queue.shift()!;
+        yield next;
         continue;
+      }
+      if (done) {
+        break;
       }
       await new Promise<void>((resolve) => {
         notify = resolve;

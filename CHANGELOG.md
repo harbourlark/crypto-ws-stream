@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.2.0 (2026-12-22)
+
+- Added zero-network `crypto-ws-stream/analytics` subpath export (`summariseLiveSpreads`, `computeTickThroughput`, `detectStaleVenues`, and `LiveQuoteBook`), also re-exported from the root entry point.
+- Added `--summary` CLI flag to print a consolidated cross-exchange BBO and dispersion summary on clean exit (written to `stderr` in `ndjson` mode so `stdout` stays valid NDJSON).
+- Added deterministic `node:test` unit test suite (`test/analytics.test.mjs`) wired into `npm test`, `prepublishOnly`, and Node 20/22 CI.
+- Extended `npm run smoke` to exercise `LiveQuoteBook` spread, throughput, and freshness checks against live mainnet ticks.
+
 ## 0.1.1 (2026-12-21)
 
 - Added `AbortSignal` support to `streamCryptoTicks`.

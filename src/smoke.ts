@@ -1,4 +1,5 @@
 import {
+  LiveQuoteBook,
   SUPPORTED_EXCHANGES,
   createCryptoTickIterator,
   normalizeBaseSymbol,
@@ -34,6 +35,7 @@ async function runSmoke(): Promise<void> {
   // 2. Live mainnet WebSocket callback check across Hyperliquid, OKX, and Kraken (zero API keys)
   const targetExchanges: ExchangeId[] = ['hyperliquid', 'okx', 'kraken'];
   const seen = new Map<ExchangeId, NormalizedTick>();
+  const book = new LiveQuoteBook();
   const controller = new AbortController();
 
   await new Promise<void>((resolve, reject) => {
@@ -57,6 +59,7 @@ async function runSmoke(): Promise<void> {
       onTick: (tick) => {
         if (!Number.isFinite(tick.mid) || tick.mid <= 0) return;
         seen.set(tick.exchange, tick);
+        book.ingest(tick);
         if (seen.size === targetExchanges.length) {
           clearTimeout(timeout);
           controller.abort();
@@ -76,7 +79,23 @@ async function runSmoke(): Promise<void> {
     );
   }
 
-  // 3. Live AsyncGenerator + AbortSignal check on Hyperliquid ETH
+  // 3. Live quote-book analytics check
+  const summary = book.summarise();
+  const throughput = book.throughput(15_000);
+  const freshness = book.detectStale({
+    expectedExchanges: [...seen.keys()],
+    staleAfterMs: 30_000,
+    nowMs: summary.referenceTimestamp,
+  });
+  assert(summary.venueCount === seen.size, 'LiveQuoteBook tracked all seen venues');
+  assert(summary.medianMid !== undefined && summary.medianMid > 0, 'medianMid computed');
+  assert(throughput.totalTicks >= seen.size, 'throughput counted ticks');
+  assert(freshness.allHealthy, 'all seen venues are fresh');
+  console.log(
+    `PASS analytics venues=${summary.venueCount} medianMid=${summary.medianMid!.toFixed(2)} dispersionBps=${summary.dispersionBps?.toFixed(2) ?? 'n/a'}`,
+  );
+
+  // 4. Live AsyncGenerator + AbortSignal check on Hyperliquid ETH
   const iterController = new AbortController();
   const iterTimeout = setTimeout(() => iterController.abort(), 10_000);
   let iterTick: NormalizedTick | undefined;
