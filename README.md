@@ -14,13 +14,13 @@ Built on the native `WebsocketClient` implementations from [Siebly](https://sieb
 | Exchange | Market | Package | Docs & Source |
 | --- | --- | --- | --- |
 | **Hyperliquid** | Perp BBO | [`@siebly/hyperliquid-api`](https://www.npmjs.com/package/@siebly/hyperliquid-api) | [Docs](https://docs.siebly.com/hyperliquid/) · [GitHub](https://github.com/sieblyio/hyperliquid-api) |
-| **Binance** | Spot Book Ticker | [`binance`](https://www.npmjs.com/package/binance) | [Docs](https://docs.siebly.com/binance/) · [GitHub](https://github.com/tiagosiebler/binance) |
-| **Bybit** | Linear Perp Ticker | [`bybit-api`](https://www.npmjs.com/package/bybit-api) | [Docs](https://docs.siebly.com/bybit/) · [GitHub](https://github.com/tiagosiebler/bybit-api) |
-| **OKX** | Spot Ticker | [`okx-api`](https://www.npmjs.com/package/okx-api) | [Docs](https://docs.siebly.com/okx/) · [GitHub](https://github.com/tiagosiebler/okx-api) |
-| **Bitget** | Spot Ticker | [`bitget-api`](https://www.npmjs.com/package/bitget-api) | [Docs](https://docs.siebly.com/bitget/) · [GitHub](https://github.com/tiagosiebler/bitget-api) |
-| **KuCoin** | Spot Ticker | [`kucoin-api`](https://www.npmjs.com/package/kucoin-api) | [Docs](https://docs.siebly.com/kucoin/) · [GitHub](https://github.com/tiagosiebler/kucoin-api) |
-| **Gate.io** | Spot Ticker | [`gateio-api`](https://www.npmjs.com/package/gateio-api) | [Docs](https://docs.siebly.com/gateio/) · [GitHub](https://github.com/tiagosiebler/gateio-api) |
-| **Coinbase** | Advanced Trade Ticker | [`coinbase-api`](https://www.npmjs.com/package/coinbase-api) | [Docs](https://docs.siebly.com/coinbase/) · [GitHub](https://github.com/tiagosiebler/coinbase-api) |
+| **Binance** | Spot Book Ticker | [`binance`](https://www.npmjs.com/package/binance) | [Docs](https://docs.siebly.com/binance/) · [GitHub](https://github.com/sieblyio/binance) |
+| **Bybit** | Linear Perp Ticker | [`bybit-api`](https://www.npmjs.com/package/bybit-api) | [Docs](https://docs.siebly.com/bybit/) · [GitHub](https://github.com/sieblyio/bybit-api) |
+| **OKX** | Spot Ticker | [`okx-api`](https://www.npmjs.com/package/okx-api) | [Docs](https://docs.siebly.com/okx/) · [GitHub](https://github.com/sieblyio/okx-api) |
+| **Bitget** | Spot Ticker | [`bitget-api`](https://www.npmjs.com/package/bitget-api) | [Docs](https://docs.siebly.com/bitget/) · [GitHub](https://github.com/sieblyio/bitget-api) |
+| **KuCoin** | Spot Ticker | [`kucoin-api`](https://www.npmjs.com/package/kucoin-api) | [Docs](https://docs.siebly.com/kucoin/) · [GitHub](https://github.com/sieblyio/kucoin-api) |
+| **Gate.io** | Spot Ticker | [`gateio-api`](https://www.npmjs.com/package/gateio-api) | [Docs](https://docs.siebly.com/gateio/) · [GitHub](https://github.com/sieblyio/gateio-api) |
+| **Coinbase** | Advanced Trade Ticker | [`coinbase-api`](https://www.npmjs.com/package/coinbase-api) | [Docs](https://docs.siebly.com/coinbase/) · [GitHub](https://github.com/sieblyio/coinbase-api) |
 | **Kraken** | Spot v2 Ticker | [`@siebly/kraken-api`](https://www.npmjs.com/package/@siebly/kraken-api) | [Docs](https://docs.siebly.com/kraken/) · [GitHub](https://github.com/sieblyio/kraken-api) |
 | **HTX** | Spot BBO | [`@siebly/htx-api`](https://www.npmjs.com/package/@siebly/htx-api) | [Docs](https://docs.siebly.com/htx/) · [GitHub](https://github.com/sieblyio/htx-api) |
 
