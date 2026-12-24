@@ -1,6 +1,7 @@
 # crypto-ws-stream
 
 [![CI](https://github.com/harbourlark/crypto-ws-stream/actions/workflows/ci.yml/badge.svg)](https://github.com/harbourlark/crypto-ws-stream/actions/workflows/ci.yml)
+[![npm version](https://img.shields.io/npm/v/crypto-ws-stream.svg)](https://www.npmjs.com/package/crypto-ws-stream)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Node.js](https://img.shields.io/badge/Node.js-%3E%3D20-339933?logo=node.js&logoColor=white)](https://nodejs.org/)
 [![Licence: MIT](https://img.shields.io/badge/Licence-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -25,6 +26,12 @@ Built on the native `WebsocketClient` implementations from [Siebly](https://sieb
 | **HTX** | Spot BBO | [`@siebly/htx-api`](https://www.npmjs.com/package/@siebly/htx-api) | [Docs](https://docs.siebly.com/htx/) · [GitHub](https://github.com/sieblyio/htx-api) |
 
 ## Quick start
+
+Install from npm:
+
+```bash
+npm install crypto-ws-stream
+```
 
 Clone and build from source:
 
